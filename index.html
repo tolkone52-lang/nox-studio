@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NOX STUDIO</title>
+<style>
+:root{--bg:#0f0d0a;--p:#17130e;--p2:#211b14;--ln:#2e2820;--gd:#c8a55b;--gd2:#e6cb8c;--pp:#f4efe4;--pp2:#fffdf8;--ink:#1d1b16;--mu:#6b6459;--mu2:#9a9384;--rd:#8c3b2e;--gr:#3d6b4a;--ll:#ddd6c6}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{display:flex;flex-direction:column;height:100vh;overflow:hidden;background:var(--bg);color:var(--pp);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-size:14px;line-height:1.5}
+header{background:#12100c;border-bottom:1px solid var(--ln);padding:10px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;flex:none}
+header b{font-family:Georgia,serif;font-size:17px;letter-spacing:.16em;color:var(--gd2);font-weight:normal}
+header span{font-size:11px;color:var(--mu2);text-transform:uppercase;letter-spacing:.12em}
+.banner{background:#1a1410;color:#c9b07a;font-size:11.5px;padding:6px 18px;border-bottom:1px solid var(--ln);flex:none}
+.banner b{color:var(--gd2)}
+.layout{flex:1;display:grid;grid-template-columns:320px minmax(0,1fr) 260px;min-height:0}
+aside{background:var(--p);overflow:auto;padding:12px}
+#brief{border-right:1px solid var(--ln)}#pult{border-left:1px solid var(--ln)}
+.sect{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--mu2);margin:16px 0 6px}
+.sect:first-child{margin-top:0}
+label.f{display:block;font-size:11px;color:var(--mu2);margin:8px 0 4px}
+textarea,input,select{width:100%;font-family:inherit;font-size:12.5px;color:var(--pp);background:var(--p2);border:1px solid var(--ln);border-radius:5px;padding:7px 9px;outline:none}
+textarea{min-height:70px;resize:vertical;line-height:1.4}
+button{font-family:inherit;cursor:pointer}
+.btn{width:100%;background:linear-gradient(180deg,#d4b26a,#a8843c);color:#1a1408;border:none;border-radius:5px;padding:9px 12px;font-size:13px;font-weight:600}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--mu2);border:1px solid var(--ln);font-weight:normal;margin-top:6px;font-size:12px;padding:7px 10px}
+.btn.gold{background:linear-gradient(180deg,#e6cb8c,#c8a55b)}
+.hint{font-size:10.5px;color:var(--mu2);margin-top:5px;line-height:1.35}
+.hint b{color:var(--gd2)}
+.chip-row{display:flex;gap:4px;margin-bottom:4px}
+.chip{flex:1;text-align:left;background:var(--p2);border:1px solid var(--ln);color:var(--mu2);font-size:11.5px;padding:5px 8px;border-radius:4px;line-height:1.3}
+.chip:hover{border-color:var(--gd);color:var(--pp)}
+.chip-x{background:transparent;border:1px solid var(--ln);color:var(--mu2);border-radius:4px;width:24px;flex:none;font-size:13px;padding:0}
+.chip-x:hover{border-color:var(--rd);color:var(--rd)}
+.lib-add{display:flex;gap:4px;margin-top:6px}
+.lib-add input{flex:1;font-size:11.5px;padding:5px 8px}
+.lib-add button{background:linear-gradient(180deg,#d4b26a,#a8843c);border:none;border-radius:5px;color:#1a1408;font-weight:600;padding:0 10px;font-size:12px}
+.lib-ctrl{display:flex;gap:4px;margin-top:6px}
+.lib-ctrl button{flex:1;background:transparent;border:1px solid var(--ln);color:var(--mu2);font-size:11px;padding:5px;border-radius:4px}
+.lib-ctrl button:hover{color:var(--pp);border-color:var(--mu2)}
+.lib-ctrl button.danger:hover{color:var(--rd);border-color:var(--rd)}
+#stage{background:var(--pp);color:var(--ink);overflow:auto;position:relative}
+.tabs{display:none;gap:2px;border-bottom:1px solid var(--ll);padding:0 14px;background:var(--pp2);flex-wrap:wrap;position:sticky;top:0;z-index:5}
+.tabs.visible{display:flex}
+.tabs button{background:none;border:none;font-size:12px;padding:11px 8px;color:var(--mu);border-bottom:2px solid transparent}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--gd)}
+.panes{padding:18px 22px 50px;max-width:820px}
+.panes h2{font-size:21px;margin:0 0 5px;font-family:Georgia,serif;font-weight:normal}
+.kicker{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#a08a5a;margin-bottom:5px}
+.lead{font-family:Georgia,serif;font-size:15px;line-height:1.5;color:#2b2620;margin:0 0 12px}
+p{margin:0 0 9px}
+.muted{color:var(--mu);font-size:12.5px}
+.block{background:var(--pp2);border:1px solid var(--ll);border-radius:7px;padding:12px 14px;margin-bottom:10px}
+.pull{border-left:3px solid var(--gd);padding:5px 0 5px 12px;font-family:Georgia,serif;font-size:14px;color:#2b2620;margin:12px 0}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0 0}
+.tags span{font-size:11px;background:#efe8d8;color:#7a6a45;padding:2px 7px;border-radius:999px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:#a08a5a;font-weight:600;padding:6px 8px;border-bottom:1px solid var(--ll)}
+td{padding:6px 8px;border-bottom:1px solid #f0ebe0;vertical-align:top}
+td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.pos{color:var(--gr);font-weight:600}td.neg{color:var(--rd);font-weight:600}
+.risk{display:flex;gap:8px;padding:8px 0;border-bottom:1px solid #f0ebe0}
+.risk:last-child{border-bottom:none}
+.sev{flex:none;width:7px;height:7px;border-radius:50%;margin-top:6px}
+.sev.high{background:var(--rd)}.sev.med{background:#c9a24b}.sev.low{background:#6f8a5a}
+.risk b{font-size:13px;display:block;margin-bottom:1px}
+.risk .fix{color:var(--mu);font-size:12px}
+.scen-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0 12px}
+.scen{background:var(--pp2);border:1px solid var(--ll);border-radius:5px;padding:10px}
+.scen h4{margin:0 0 5px;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:#a08a5a;font-weight:600;font-family:inherit}
+.scen .big{font-family:Georgia,serif;font-size:18px;line-height:1.1;margin-bottom:2px}
+.scen .big.pos{color:var(--gr)}.scen .big.neg{color:var(--rd)}
+.scen .sub{font-size:10.5px;color:var(--mu);margin-bottom:6px}
+.scen .line{font-size:11px;color:var(--mu);display:flex;justify-content:space-between;padding:1px 0;border-top:1px solid #f0ebe0}
+.scen .line b{color:var(--ink);font-weight:600}
+.sponsor-tier{background:var(--pp2);border:1px solid var(--ll);border-radius:7px;padding:12px 14px;margin-bottom:8px}
+.sponsor-tier h3{margin:0 0 3px;font-size:15px;font-family:Georgia,serif;font-weight:normal}
+.sponsor-tier .price{font-family:Georgia,serif;font-size:18px;color:#a8843c;margin-bottom:6px}
+.sponsor-tier ul{padding-left:14px;margin:5px 0 6px}
+.sponsor-tier li{margin-bottom:2px;font-size:12.5px}
+.sponsor-tier .targets{font-size:11px;color:var(--mu);border-top:1px solid #f0ebe0;padding-top:5px;margin-top:5px}
+.grant-card{background:var(--pp2);border:1px solid var(--ll);border-radius:6px;padding:10px 12px;margin-bottom:6px}
+.grant-card h4{margin:0 0 3px;font-size:13px;font-family:Georgia,serif;font-weight:normal}
+.grant-card .meta{font-size:10.5px;color:var(--mu);margin-bottom:4px}
+.grant-card .meta b{color:var(--ink)}
+.grant-card .fit{font-size:12px;margin:0}
+.fast{background:#f9f4e8;border:1px solid #e6dcc1;border-radius:6px;padding:10px 12px;margin-bottom:6px}
+.fast h4{margin:0 0 2px;font-size:13px;font-family:Georgia,serif;font-weight:normal}
+.fast .when{font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:#a08a5a;margin-bottom:3px}
+.fast p{margin:0;font-size:12px}
+.day{display:grid;grid-template-columns:36px 1fr;gap:6px;padding:5px 0;border-bottom:1px solid #f0ebe0;font-size:12.5px}
+.day:last-child{border-bottom:none}
+.day b{color:#a08a5a;font-family:Georgia,serif;font-size:14px}
+.checklist-q{display:flex;gap:6px;padding:5px 0;border-bottom:1px solid #f0ebe0;font-size:12.5px}
+.checklist-q:last-child{border-bottom:none}
+.checklist-q .n{font-family:Georgia,serif;color:#a08a5a;flex:none;width:16px}
+.pack-cta{background:linear-gradient(135deg,#f3e6c8,#e6cb8c);border:1px solid #d4b26a;border-radius:8px;padding:12px 16px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.pack-cta b{font-family:Georgia,serif;font-size:14px;color:#4a3a12}
+.pack-cta .muted{color:#7a5a15;font-size:11px}
+.pack-cta button{background:#4a3a12;color:#f3e6c8;border:none;padding:8px 12px;border-radius:5px;font-size:12px;font-weight:600}
+.pitch{background:var(--pp2);border:1px solid var(--ll);border-radius:8px;padding:20px 24px}
+.pitch h2{font-size:26px;letter-spacing:.03em;margin:0 0 2px;font-family:Georgia,serif;font-weight:normal}
+.pitch .sub{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#a08a5a;margin-bottom:16px}
+.pitch ul{padding-left:16px;margin:0 0 10px}
+.pitch li{margin-bottom:5px}
+.pitch .h{margin:14px 0 4px;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#a08a5a;font-family:inherit;font-weight:600}
+.meter{height:5px;background:var(--p2);border-radius:3px;overflow:hidden;margin:5px 0 4px}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,#a8843c,#e6cb8c)}
+.check{display:flex;gap:6px;font-size:11.5px;color:var(--mu2);margin-bottom:5px;line-height:1.35}
+.check i{font-style:normal;color:var(--gd);flex:none}
+.check.off{opacity:.45}
+.welcome{max-width:540px;margin:0 auto;padding:36px 0 26px;text-align:center}
+.welcome h2{font-size:24px;margin-bottom:8px;font-family:Georgia,serif;font-weight:normal}
+.welcome .lead{font-size:14px;color:#3a342c}
+.welcome .steps{text-align:left;margin:20px auto 0;max-width:420px}
+.welcome .steps div{display:flex;gap:8px;margin-bottom:8px;font-size:13px;color:#3a342c}
+.welcome .steps b{color:#a08a5a;font-family:Georgia,serif;font-size:14px;flex:none;width:18px}
+.cue{background:var(--pp2);border:1px solid var(--ll);border-radius:7px;margin-bottom:8px;overflow:hidden}
+.cue.climax{border-color:var(--gd);box-shadow:inset 0 0 0 1px var(--gd)}
+.cue-h{display:flex;align-items:baseline;gap:8px;padding:8px 12px;background:#efe8d8;border-bottom:1px solid var(--ll);flex-wrap:wrap}
+.cue.climax .cue-h{background:#f3e6c8}
+.cue-n{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:#a08a5a}
+.cue-name{font-family:Georgia,serif;font-size:14px}
+.cue-t{margin-left:auto;font-size:11px;color:var(--mu)}
+.cue-tens{font-size:10.5px;color:#a08a5a;background:#fffdf8;padding:1px 7px;border-radius:999px;border:1px solid var(--ll)}
+.cue-grid{display:grid;grid-template-columns:1fr 1fr}
+.cue-grid > div{padding:8px 12px;border-top:1px solid #f0ebe0}
+.cue-grid > div:nth-child(-n+2){border-top:none}
+.cue-grid b{display:block;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:#a08a5a;font-weight:600;margin-bottom:2px}
+.cue-grid p{margin:0;font-size:12.5px;line-height:1.35}
+.tension-wrap{background:var(--pp2);border:1px solid var(--ll);border-radius:7px;padding:12px 14px;margin-bottom:10px}
+.cal-row{display:grid;grid-template-columns:140px 1fr 44px;gap:6px;align-items:center;margin-bottom:4px;font-size:11.5px}
+.cal-name{color:var(--mu)}
+.cal-track{background:#efe8d8;border-radius:3px;height:14px;overflow:hidden}
+.cal-fill{height:100%;background:linear-gradient(90deg,#d9bd77,#c8a55b)}
+.cal-n{font-size:11px;color:var(--mu);text-align:right}
+.diag{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.diag .num{font-family:Georgia,serif;font-size:36px;line-height:1;color:#a8843c}
+.diag .num small{font-size:12px;color:var(--mu)}
+.diag .txt{flex:1;min-width:160px}
+.bar{height:6px;background:#e8e0cd;border-radius:4px;overflow:hidden;margin:6px 0 4px}
+.bar i{display:block;height:100%;border-radius:4px}
+.sceno-main{background:var(--pp2);border:1px solid var(--ll);border-radius:7px;padding:12px 14px;margin-bottom:10px}
+.sceno-main svg{width:100%;height:auto;display:block;border-radius:4px}
+.sceno-acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;margin-bottom:10px}
+.sceno-act{background:var(--pp2);border:1px solid var(--ll);border-radius:7px;padding:6px;text-align:center}
+.sceno-act svg{width:100%;height:auto;display:block;border-radius:3px;margin-bottom:4px}
+.sceno-act h5{margin:0;font-size:10.5px;font-family:Georgia,serif;font-weight:normal;color:var(--ink)}
+.sceno-act .t{font-size:9.5px;color:#a08a5a;text-transform:uppercase;letter-spacing:.1em}
+.symbols{background:var(--pp2);border:1px solid var(--ll);border-radius:7px;padding:12px 14px;margin-bottom:10px}
+.symbols ul{padding-left:14px;margin:0}
+.symbols li{margin-bottom:5px;font-size:12.5px;line-height:1.4}
+.lab-block{background:#f9f4e8;border-left:3px solid var(--gd);border-radius:7px;padding:12px 16px;margin-bottom:10px}
+.lab-block p{font-size:12.5px;margin-bottom:7px}
+.lab-block p:last-child{margin-bottom:0}
+@media(max-width:1040px){body{height:auto;overflow:auto}.layout{display:block;height:auto}aside{overflow:visible}#brief{border-right:none;border-bottom:1px solid var(--ln)}#pult{border-left:none;border-top:1px solid var(--ln)}#stage{overflow:visible}.tabs{position:static}.cue-grid{grid-template-columns:1fr}.cue-grid>div:nth-child(2){border-top:1px solid #f0ebe0}.scen-grid{grid-template-columns:1fr}}
+@media print{body{display:block;height:auto;background:#fff;color:#000}header,.banner,#brief,#pult,.tabs{display:none!important}.layout{display:block;height:auto}#stage{background:#fff;overflow:visible}.panes{padding:0;max-width:none}}
+</style>
+</head>
+<body>
+<header><div><b>NOX STUDIO</b> <span>Режиссёрская студия</span></div><span id="variantTag" style="font-size:10px;border:1px solid var(--ln);color:var(--mu2);padding:2px 8px;border-radius:999px">v7</span></header>
+<div class="banner">Бриф → «Разработать» → партитура со светом и звуком, сценография, лаборатория, деньги. <b>PDF — только через «Скачать пакет» → Ctrl+P.</b></div>
+<div class="layout">
+  <aside id="brief">
+    <div class="sect">Бриф</div>
+    <label class="f" for="idea">Идея, которая кажется невыполнимой</label>
+    <textarea id="idea" placeholder="Например: затопить главную площадь и дать на воде оперу…"></textarea>
+    <label class="f" for="type">Тип события</label>
+    <select id="type"><option value="">— выберите —</option><option value="festival">Фестиваль</option><option value="holiday">Городской праздник</option><option value="immersive">Иммерсивный спектакль</option><option value="ceremony">Церемония открытия</option><option value="installation">Тотальная инсталляция</option><option value="procession">Шествие</option><option value="concert">Концерт-событие</option><option value="other">Другое</option></select>
+    <label class="f" for="scale">Масштаб</label>
+    <select id="scale"><option value="">— выберите —</option><option value="chamber">Камерный (до 300)</option><option value="city">Городской (до 10 000)</option><option value="regional">Региональный (до 50 000)</option><option value="international">Международный (100 000+)</option></select>
+    <label class="f" for="audience">Аудитория</label>
+    <select id="audience"><option value="">— не указана —</option><option value="general">Горожане и гости</option><option value="youth">Молодёжь</option><option value="family">Семьи с детьми</option><option value="professional">Профессиональное сообщество</option><option value="local">Местное сообщество</option><option value="mixed">Смешанная</option></select>
+    <label class="f" for="budget">Бюджет</label>
+    <select id="budget"><option value="">— не указан —</option><option value="micro">до 500 тыс. ₽</option><option value="small">0,5–3 млн ₽</option><option value="medium">3–15 млн ₽</option><option value="large">15–50 млн ₽</option><option value="grand">50 млн ₽ и выше</option></select>
+    <label class="f" for="timeline">Сроки</label>
+    <select id="timeline"><option value="">— не указаны —</option><option value="sprint">1–2 месяца</option><option value="season">3–6 месяцев</option><option value="year">6–12 месяцев</option><option value="long">больше года</option></select>
+    <label class="f" for="location">Локация</label>
+    <input id="location" type="text" placeholder="Площадь, набережная, цех…">
+    <div style="margin-top:14px">
+      <button class="btn" id="btnGenerate" disabled>Разработать проект</button>
+      <button class="btn ghost" id="btnAnother" style="display:none">Другой вариант →</button>
+      <button class="btn ghost" id="btnRandom">Случайная идея</button>
+    </div>
+    <div class="sect">Библиотека</div>
+    <div id="library"></div>
+    <div class="lib-add"><input id="libNew" type="text" placeholder="Своя идея…"><button id="libAdd">+</button></div>
+    <div class="lib-ctrl"><button id="libReset">Восстановить</button><button id="libClear" class="danger">Очистить</button></div>
+  </aside>
+  <main id="stage">
+    <div class="tabs" id="tabs">
+      <button data-tab="concept" class="on">Концепт</button>
+      <button data-tab="drama">Драматургия</button>
+      <button data-tab="sceno">Сценография</button>
+      <button data-tab="money">Деньги</button>
+      <button data-tab="sponsors">Спонсоры и гранты</button>
+      <button data-tab="risk">Риски</button>
+      <button data-tab="launch">Запуск</button>
+      <button data-tab="pitch">Питч</button>
+    </div>
+    <div class="panes" id="pane"></div>
+  </main>
+  <aside id="pult">
+    <div class="sect">Пакет для продюсера</div>
+    <button class="btn gold" id="btnPack" disabled>Скачать пакет (HTML)</button>
+    <div class="hint">Скачается HTML. Открой и нажми <b>Ctrl+P</b> (Mac: Cmd+P) → «Сохранить как PDF». Только так вы получите полный текст в PDF.</div>
+    <button class="btn ghost" id="btnOnePager" disabled style="margin-top:6px">One-pager для письма</button>
+    <div class="hint">PDF — также через Ctrl+P.</div>
+    <div class="sect">Пульт</div>
+    <div class="muted" style="font-size:11px">Готовность</div>
+    <div class="meter"><i id="meterFill" style="width:0%"></i></div>
+    <div class="muted" id="meterText" style="font-size:11px">0 из 7</div>
+    <div class="sect">Проект</div>
+    <button class="btn ghost" id="btnCopyPitch" disabled>Скопировать питч в буфер</button>
+    <div class="hint" style="margin-top:4px">Копирует текст в буфер обмена. Вставь в письмо, Word, Telegram — <b>Ctrl+V</b> (Mac: Cmd+V).</div>
+    <button class="btn ghost" id="btnPrint" disabled>Печать листа</button>
+    <button class="btn ghost" id="btnReset">Сбросить бриф</button>
+    <div class="sect">Чек-лист</div>
+    <div id="checklist"></div>
+  </aside>
+</div>
+<script>
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s)},$$=function(s){return[].slice.call(document.querySelectorAll(s))};
+var STOP={};("и в во на с со по для из от до не что это как который весь все при над под без через между или но а же бы ли то так его её их мы вы они он она оно я ты быть был была было были есть будет можно нужно надо очень самый этот тот такой когда где почему зачем еще уже только лишь также тоже себя свой своя свои один одна одно два три главн").split(" ").forEach(function(w){STOP[w]=1});
+function hashStr(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function rngFrom(seed){return mulberry32(hashStr(String(seed)))}
+function shuffle(rng,arr){var c=arr.slice();for(var i=c.length-1;i>0;i--){var j=Math.floor(rng()*(i+1)),t=c[i];c[i]=c[j];c[j]=t}return c}
+function pick(rng,arr){return arr[Math.floor(rng()*arr.length)]}
+function pickN(rng,arr,n){return shuffle(rng,arr).slice(0,n)}
+function cap(s){return s?s[0].toUpperCase()+s.slice(1):s}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]})}
+function pad2(n){return n<10?"0"+n:""+n}
+function fmtHour(h){h=((h%24)+24)%24;var m=Math.round((h-Math.floor(h))*60);return pad2(Math.floor(h))+":"+pad2(m)}
+function money(n){if(n>=1e6)return"≈ "+(n/1e6).toFixed(1).replace(".",",")+" млн ₽";if(n>=1e3)return"≈ "+Math.round(n/1e3)+" тыс. ₽";return"≈ "+Math.round(n)+" ₽"}
+function moneyExact(n){return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g," ")+" ₽"}
+function safeName(s){return String(s).replace(/[^\wа-яё\-]+/gi,"_").slice(0,50)}
+
+var PLACES=["площад","набережн","улиц","двор","крыш","цех","завод","вокзал","переход","лестниц","парк","мост","рек","мор","пляж","трамва","метро","театр","музе","зал","ангар","склад","башн","сад","стадион","корабл","лодк","поле","гор"];
+var VERBS=["затоп","сжеч","сожг","постро","разобра","запуст","посад","провес","сдела","дать","преврат","погруз","подн","опуст","собра","разруш","вест","нест","игра","петь","танцев","молч","говор","показ","откры","закры"];
+function matchAny(w,l){for(var i=0;i<l.length;i++){if(w.indexOf(l[i])===0||l[i].indexOf(w)===0)return l[i]}return null}
+function extractSem(idea){
+  var words=String(idea).toLowerCase().replace(/[^a-zа-яё0-9\s-]/gi," ").split(/\s+/).filter(function(w){return w&&w.length>=3});
+  var s=[],v=[],p=[];
+  for(var i=0;i<words.length;i++){var w=words[i];if(STOP[w])continue;if(matchAny(w,PLACES)){p.push(w);continue}if(matchAny(w,VERBS)||/(ть|ться|ет|ют|ит)$/.test(w)){v.push(w);continue}s.push(w)}
+  function u(a){var o={},r=[];for(var i=0;i<a.length;i++){if(!o[a[i]]){o[a[i]]=1;r.push(a[i])}}return r}
+  s=u(s);v=u(v);p=u(p);
+  if(!s.length)s=["идея"];if(!v.length)v=["создать"];if(!p.length)p=["пространство"];
+  return{subjects:s.slice(0,4),verbs:v.slice(0,3),places:p.slice(0,2)};
+}
+
+var TYPES={
+  festival:{label:"Фестиваль",acts:["Порог","Открытие","Пик","Ночь","Возвращение"]},
+  holiday:{label:"Городской праздник",acts:["Ожидание","Выход","Гуляние","Огонь","Утро"]},
+  immersive:{label:"Иммерсивный спектакль",acts:["Вход","Погружение","Перелом","Лабиринт","Выход"]},
+  ceremony:{label:"Церемония открытия",acts:["Сбор","Тишина","Слово","Свет","Уход"]},
+  installation:{label:"Тотальная инсталляция",acts:["Приближение","Вход","Созерцание","Разрушение","След"]},
+  procession:{label:"Шествие",acts:["Сбор","Движение","Улица","Площадь","Растворение"]},
+  concert:{label:"Концерт-событие",acts:["Приход","Первая нота","Пик","Тишина","Последняя нота"]},
+  other:{label:"Событие",acts:["Начало","Разворот","Пик","Перелом","Финал"]}
+};
+var SCALES={chamber:{label:"камерный",cap:"до 300",crew:"12–18",tech:"ручной свет, акустика",factor:1},city:{label:"городской",cap:"до 10 000",crew:"40–70",tech:"сценический свет, звук, радиосвязь",factor:2.6},regional:{label:"региональный",cap:"до 50 000",crew:"120–200",tech:"несколько сцен, трансляция",factor:5},international:{label:"международный",cap:"100 000+",crew:"300+",tech:"распределённая инфраструктура",factor:8}};
+var AUD={general:"горожане и гости",youth:"молодёжь",family:"семьи с детьми",professional:"профессиональное сообщество",local:"местное сообщество",mixed:"смешанная"};
+var BUD={micro:{label:"до 500 тыс. ₽",total:400000,factor:1.8},small:{label:"0,5–3 млн ₽",total:1500000,factor:1.4},medium:{label:"3–15 млн ₽",total:8000000,factor:1},large:{label:"15–50 млн ₽",total:28000000,factor:0.7},grand:{label:"50 млн ₽ и выше",total:75000000,factor:0.5}};
+var TIME={sprint:{label:"1–2 месяца",months:2,factor:1.8},season:{label:"3–6 месяцев",months:6,factor:1.2},year:{label:"6–12 месяцев",months:12,factor:0.85},long:{label:"больше года",months:18,factor:0.6}};
+var MIX={festival:{ticketed:true,sponsor:0.4,grants:0.1},holiday:{ticketed:false,sponsor:0.6,grants:0.4},immersive:{ticketed:true,sponsor:0.3,grants:0.1},ceremony:{ticketed:false,sponsor:0.65,grants:0.35},installation:{ticketed:false,sponsor:0.55,grants:0.4},procession:{ticketed:false,sponsor:0.6,grants:0.4},concert:{ticketed:true,sponsor:0.2,grants:0.05},other:{ticketed:true,sponsor:0.4,grants:0.2}};
+var TICKET={festival:800,holiday:0,immersive:1500,ceremony:0,installation:600,procession:0,concert:2000,other:500};
+var CAP={chamber:300,city:5000,regional:20000,international:60000};
+var DEF_BUD={chamber:2000000,city:10000000,regional:30000000,international:80000000};
+var GRANTS=[
+  {name:"ПФКИ (Президентский фонд культурных инициатив)",max:"до 100 млн ₽",fit:"творческие проекты, любой масштаб",effort:"заявка + видео + смета",deadline:"фондкультурныхинициатив.рф"},
+  {name:"Фонд президентских грантов",max:"до 3 млн ₽",fit:"только НКО",effort:"заявка на платформе",deadline:"президентскиегранты.рф"},
+  {name:"Министерство культуры РФ",max:"зависит от программы",fit:"крупные институциональные",effort:"конкурс через регион",deadline:"mkrf.ru"},
+  {name:"Региональные гранты",max:"0,5–5 млн ₽",fit:"значимые для региона",effort:"зависит от региона",deadline:"портал региона"},
+  {name:"Корпоративные (Сбер, ВТБ, VK, Яндекс)",max:"1–20 млн ₽",fit:"масштабные, медийные",effort:"заявка или прямой питч",deadline:"сайты компаний"},
+  {name:"Частные фонды (Потанин, Тимченко)",max:"1–10 млн ₽",fit:"социально-культурные",effort:"заявка или письмо",deadline:"сайты фондов"}
+];
+var BENCH={festival:{example:"Городской фестиваль",budget:"20–80 млн ₽",attendees:"15 000–50 000",note:"окупаемость 2–3 года"},holiday:{example:"Городской праздник",budget:"5–30 млн ₽",attendees:"10 000–50 000",note:"за счёт города"},immersive:{example:"Иммерсивный спектакль",budget:"3–15 млн ₽",attendees:"5 000–20 000",note:"билеты + спонсоры"},ceremony:{example:"Церемония открытия",budget:"10–50 млн ₽",attendees:"5 000–20 000",note:"заказчик — город"},installation:{example:"Тотальная инсталляция",budget:"2–10 млн ₽",attendees:"5 000–30 000",note:"институция + медиа"},procession:{example:"Шествие",budget:"3–15 млн ₽",attendees:"10 000–50 000",note:"бесплатно"},concert:{example:"Концерт-событие",budget:"5–40 млн ₽",attendees:"5 000–30 000",note:"билеты и бар"},other:{example:"Городское событие",budget:"3–20 млн ₽",attendees:"5 000–20 000",note:"по аналогам"}};
+var FAST=[{when:"1–2 недели",title:"Тёплые интро",desc:"10 знакомых, которые знают людей с деньгами."},{when:"2–4 недели",title:"Пилот для корпоратива",desc:"Сокращённая версия как корпоратив."},{when:"3–5 недель",title:"Титульный спонсор",desc:"Один крупный чек через питч."},{when:"4–6 недель",title:"Краудфандинг",desc:"Boomstarter/Planeta. Спрос."},{when:"5–8 недель",title:"Грант ПФКИ",desc:"Доступный госгрант."},{when:"6–10 недель",title:"Институциональный партнёр",desc:"Музей, театр, вуз."}];
+var CHECK_Q=["Кто режиссёр и почему именно он?","Кто уже в команде и что делал раньше?","Почему это сработает здесь и сейчас?","Кто подтвердил участие?","Какая гарантия возврата денег?","Какие страховки оформлены?","Какой план Б при дожде / малой явке?","Когда первый осязаемый результат?","Сколько денег и в какие даты?","Что получает продюсер: долю, кредит?"];
+var PLAN7=[{day:"1",text:"Скачать пакет. Прочитать как чужой. Выписать 3 слабых места."},{day:"2",text:"Список 20 целей: 5 тёплых, 5 компаний, 5 фондов, 5 институций — с именами."},{day:"3",text:"Отправить 20 писем с one-pager."},{day:"4",text:"Подать заявку в один грант."},{day:"5",text:"Первая встреча. Показать one-pager, не пакет."},{day:"6",text:"Обратная связь. Обновить пакет."},{day:"7",text:"Follow-up всем 20. «Нет» — тоже ответ."}];
+var IMG=["Один объект на огромном пустом пространстве. Всё остальное — свет и люди.","Толпа движется как единый организм, только один стоит неподвижно.","Граница — вода, стена, огонь или тень, через которую зритель проходит физически.","Ночь, в которой видно только подсвеченное.","Сооружение строится на глазах и исчезает в финале.","Звук, у которого есть форма.","Пустота — главный герой.","Медленное движение одного предмета через всё пространство."];
+var MAN=["Масштаб — не в количестве зрителей, а в количестве пространства на одного человека.","Событие начинается до входа и не кончается после выхода.","Зритель — не аудитория, а участник.","Ни одного лишнего элемента.","Тишина — такой же материал, как свет.","Место диктует постановку.","Один сильный образ сильнее десяти средних.","Сначала риск, потом смета.","Праздник — это ритуал без скуки.","Лучше меньше, но так, чтобы нельзя было забыть."];
+var THEMES=["Столкновение человека и масштаба.","Праздник как временная утопия.","Место, которое мы привыкли не замечать.","Опыт, который нельзя повторить.","Ритуал, который город совершает над собой."];
+var TACTICS=[["Декомпозиция","Разбить на выполнимые этапы."],["Ограничение","Сузить до одного образа и места."],["Партнёрство","Разделить риск с площадкой и спонсором."],["Прототип","Сделать 1/10 за 1/10 бюджета."],["Альтернативная площадка","Искать место, которое работает на идею."],["Сезон","Перенести в сезон без климатических рисков."],["Соавторство","Отдать часть партнёру-институции."],["Лаборатория","3–5 сессий с малыми группами до основного показа. Проверить один фрагмент, снять, скорректировать. Подробнее — во вкладке «Запуск»."]];
+var ROLES=["наблюдает со стороны","входит в действие","становится участником","ищет выход","уносит опыт с собой"];
+var DEVICES=["медленное раскрытие светом","звук из одной точки","проход через границу","один объект в центре","тишина","тень как материал","огонь","вода как зеркало","толпа как инструмент","исчезновение построенного"];
+var SPACES=["порог","открытая площадь","замкнутый двор","набережная","цех с высокими потолками","подземный переход","крыша","лестница"];
+var LIGHTS=["минимальный — только контуры","одна точка света на объект","полный свет, потом резко в тень","контровой, силуэты","свет изнутри объекта"];
+var SOUNDS=["тишина и далёкий город","один живой инструмент","пик — потом обрыв в тишину","ритм шагов и дыхание","длинный низкий тон"];
+var OBJ_FRAME=["пусто: только зритель и порог","появляется главный объект","объект в центре, люди вокруг","объект движется или меняется","объекта нет — остаётся след"];
+var PERFORMERS=["один человек на входе — стоит","группа входит в пространство","главное столкновение — двое в центре","все движутся, никто не говорит","уходят по одному"];
+var TENSIONS=[3,5,10,7,2];
+var SYMBOLS=["Один повторяющийся звук — 3 секунды в каждом акте.","Один цвет появляется ровно один раз за событие.","Число 3: всё важное происходит трижды.","Движение слева направо: никто не возвращается.","Ровно 10 секунд тишины в каждом акте.","Один жест повторяется в разных масштабах.","Свет гаснет в той же точке, где зажёгся."];
+
+function risks(b,sem,rng){
+  var pool=[{t:"Выход из бюджета",s:"med",fix:"Резерв 10%, фиксированные сметы."},{t:"Технические отказы",s:"med",fix:"Дублирующие системы."},{t:"Провал явки",s:"low",fix:"Бесплатный вход, сильная коммуникация."},{t:"Срыв подрядчика",s:"med",fix:"Два подрядчика, штрафы."},{t:"Согласования",s:"high",fix:"Партнёр-институция берёт переговоры."}];
+  var tx=(b.idea+" "+b.location).toLowerCase();
+  if(/вод|набережн|мор|рек|озер|дожд|потоп/.test(tx))pool.push({t:"Вода и погода",s:"high",fix:"Насосы, дренаж, страховка, резервная дата."});
+  if(/огон|сжеч|сожг|пожар|фейерверк/.test(tx))pool.push({t:"Пожарная безопасность",s:"high",fix:"Согласование с МЧС."});
+  if(b.type==="procession")pool.push({t:"Перекрытие улиц",s:"high",fix:"Маршрут за 4–6 месяцев."});
+  if(b.type==="festival")pool.push({t:"Толпа и давка",s:"high",fix:"Расчёт потоков, медгруппа."});
+  if(b.budget==="micro")pool.push({t:"Бюджет ниже замысла",s:"high",fix:"Резать образ, не безопасность."});
+  if(b.timeline==="sprint")pool.push({t:"Сроки короче подготовки",s:"high",fix:"Лабораторный формат или перенос."});
+  var seen={},out=[],mixed=shuffle(rng,pool);
+  for(var i=0;i<mixed.length&&out.length<6;i++){if(!seen[mixed[i].t]){seen[mixed[i].t]=1;out.push(mixed[i])}}
+  return out;
+}
+function buildMoney(plan){
+  var b=plan.brief,total=plan.res.total;
+  var mx=MIX[b.type]||MIX.other;
+  var tk=TICKET[b.type]||500;
+  var cp=CAP[b.scale]||5000;
+  var sc=[{label:"Пессимистичный",fill:0.4,sp:0.5,gr:0,bar:150},{label:"Базовый",fill:0.7,sp:1,gr:1,bar:300},{label:"Оптимистичный",fill:0.95,sp:1.5,gr:1,bar:400}].map(function(x){
+    var a=Math.round(cp*x.fill);
+    var t=mx.ticketed?a*tk:0,b2=a*x.bar;
+    var sp=Math.round(total*mx.sponsor*x.sp);
+    var gr=Math.round(total*mx.grants*x.gr);
+    return{label:x.label,attendees:a,tickets:t,bar:b2,sponsor:sp,grants:gr,total:t+b2+sp+gr,profit:t+b2+sp+gr-total};
+  });
+  var base=sc[1];
+  return{ticketed:mx.ticketed,avgTicket:tk,scenarios:sc,breakEven:{baseAttendees:base.attendees,ticketRevenue:base.tickets,barRevenue:base.bar,grantsRevenue:base.grants,sponsorNeeded:Math.max(0,total-base.tickets-base.bar-base.grants)}};
+}
+function buildSponsors(plan){
+  var t=plan.res.total;
+  return[{name:"Титульный",share:0.35,what:["Название события","Логотип везде","VIP-зона на 20","Упоминание со сцены","Эксклюзив в категории"],targets:"банк, ритейл, телеком"},{name:"Генеральный",share:0.20,what:["Логотип на афише и сайте","VIP-зона на 10","5 постов в соцсетях"],targets:"локальный бизнес, сеть"},{name:"Официальный",share:0.10,what:["Логотип на афише","Упоминание на сайте","2 поста"],targets:"средний бизнес"},{name:"Партнёр",share:0.04,what:["Логотип в блоке партнёров","Упоминание в анонсах"],targets:"малый бизнес, кафе"},{name:"Информационный",share:0,what:["Обмен анонсами","Освещение","Интервью"],targets:"СМИ, блогеры"}].map(function(x){return{name:x.name,price:Math.round(t*x.share),what:x.what,targets:x.targets}});
+}
+function buildLab(plan){
+  var scaleKey=plan.brief.scale;
+  var total=plan.res.total;
+  var months=plan.res.months;
+  var labWeeks=Math.max(2,Math.min(8,Math.round(months*0.6)));
+  var labBudget=Math.round(total*0.07);
+  var sessions=scaleKey==="chamber"?3:scaleKey==="city"?4:5;
+  var audienceSize=scaleKey==="chamber"?15:scaleKey==="city"?25:30;
+  var where=plan.brief.location?plan.brief.location+" — если доступно раньше срока":"пространство-двойник: ангар, студия или двор";
+  return{
+    weeks:labWeeks,
+    sessions:sessions,
+    audienceSize:audienceSize,
+    budget:labBudget,
+    budgetShare:0.07,
+    space:where,
+    format:"Полузакрытая сессия — "+audienceSize+" зрителей, приглашённых лично.",
+    what:["Тестируем один ключевой фрагмент — не всё событие.","Проверяем главный образ: работает он или нет.","Смотрим, как ведёт себя пространство с людьми.","Записываем, где провисает напряжение."],
+    outputs:["Видео 3-5 минут — «как это будет» для продюсера и медиа.","1-2 страницы выводов: что сработало, что менять.","Список контактов участников — база для рассылки.","Артефакт для заявки в грант — «мы уже пробовали»."],
+    asks:["Кого позвать: "+audienceSize+" человек — не публика, а свидетели.","Что показать: один акт или один приём, 10-15 минут.","Что записать: видео + 5 вопросов на выходе.","Что сделать с результатом: 1 страница выводов и решение — менять или нет."]
+  };
+}
+
+function buildPlan(b,variant){
+  var v=variant||0;
+  var seed=hashStr([b.idea,b.type,b.scale,b.budget,b.timeline,b.location,v].join("|"));
+  var rng=rngFrom(seed);
+  var ti=TYPES[b.type]||TYPES.other,si=SCALES[b.scale]||SCALES.city,bi=BUD[b.budget]||{label:"не указан",total:DEF_BUD[b.scale]||5000000,factor:1.2},tmi=TIME[b.timeline]||{label:"не указаны",months:6,factor:1};
+  var sem=extractSem(b.idea);
+  var title="«"+(sem.subjects[0]?cap(sem.subjects[0]):"Проект")+(sem.subjects[1]?" "+sem.subjects[1]:"")+"»";
+  var logline=cap(b.idea).replace(/[.!?]+$/,"")+".";
+  var theme=pick(rng,THEMES),image=pick(rng,IMG),manifesto=pick(rng,MAN);
+  var sb={chamber:1,city:3,regional:5,international:7}[b.scale]||4;
+  var score=Math.max(1,Math.min(10,Math.round(sb*(bi.factor||1)*(tmi.factor||1)+Math.min(3,(sem.subjects.length+sem.verbs.length+sem.places.length)*0.15))));
+  var scoreText=score<=3?"Осуществимо. Требует дисциплины, но не чудес.":score<=6?"Серьёзный вызов. Требует партнёрств и честной сметы.":score<=8?"На грани возможного. Радикально сузить образ.":"Считается невозможным — правильная точка старта.";
+  var tactics=pickN(rng,TACTICS,score>=7?4:3);
+  var start=19+Math.floor(rng()*3),durs=[40,30,25,35,30];
+  var roles=shuffle(rng,ROLES),devs=shuffle(rng,DEVICES),spc=shuffle(rng,SPACES);
+  var subj=sem.subjects.slice(0);while(subj.length<5)subj.push(subj[subj.length-1]||"объект");
+  var acts=[],cur=start;
+  for(var i=0;i<5;i++){
+    var sp,act,dv;
+    if(i===0){sp="порог события — "+sem.places[0];act="появляется "+subj[0];dv=devs[i]}
+    else if(i===1){sp="пространство раскрывается: "+(spc[i]||spc[0]);act=cap(sem.verbs[0])+" — действие набирает ход";dv=devs[i]}
+    else if(i===2){sp="главная точка — "+sem.places[0];act=subj[0]+" и "+(subj[1]||"зритель")+" сталкиваются";dv="тишина"}
+    else if(i===3){sp=spc[i]||spc[spc.length-1];act=cap(sem.verbs[1]||"переворот")+" переворачивает действие";dv=devs[i]}
+    else{sp=sem.places[0]+" остаётся пустым";act="всё разбирают; "+subj[0]+" исчезает";dv=devs[4]||devs[0]}
+    acts.push({name:ti.acts[i],time:fmtHour(cur)+"–"+fmtHour(cur+durs[i]/60),space:sp,action:act,device:dv,role:roles[i],climax:i===2,light:LIGHTS[i]||LIGHTS[0],sound:SOUNDS[i]||SOUNDS[0],objects:OBJ_FRAME[i]||OBJ_FRAME[0],performer:PERFORMERS[i]||PERFORMERS[0],tension:TENSIONS[i]});
+    cur+=durs[i]/60;
+  }
+  var total=bi.total;
+  var bd=[["Постановка",0.08],["Сценография",0.22],["Свет",0.12],["Звук",0.10],["Костюмы",0.07],["Артисты",0.15],["Техперсонал",0.10],["Логистика",0.08],["Маркетинг",0.05],["Резерв",0.03]].map(function(r){return{name:r[0],sum:Math.round(total*r[1]),pct:r[1]}});
+  var partners=pickN(rng,["городская администрация","музей или театр","технический подрядчик","локальный спонсор","вуз или школа искусств","медиа-партнёр","фонд или грант","профсообщество"],3);
+  var months=tmi.months;
+  var cal=[["Разработка",0.15],["Согласования",0.20],["Проектирование",0.15],["Закупки и монтаж",0.25],["Репетиции",0.15],["Показ",0.10]].map(function(r){return{name:r[0],months:Math.max(1,Math.round(months*r[1]))}});
+  var rs=risks(b,sem,rng);
+  var syms=pickN(rng,SYMBOLS,3);
+  var pitch={title:title,type:ti.label,scale:si.label,audience:AUD[b.audience]||"широкая",budget:bi.label,timeline:tmi.label,location:b.location||"не указана",logline:logline,image:image,
+    why:"Потому что "+pick(rng,["городская среда нуждается в общем событии.","масштаб — способ говорить о хрупком.","праздник — это опыт, а не развлечение.","место заслуживает того, чтобы его увидели заново."]),
+    what:["Один сильный образ: "+image,"Главный объект: "+sem.subjects[0]+"; место: "+sem.places[0],"Партнёрства делят риск и ресурс.","Честная смета и риски."],
+    next:["Собрать прототип 1/10 за 1/10 бюджета.","Найти институционального партнёра.","Зафиксировать смету.","Показать прототип — потом просить полный бюджет."],
+    ask:{amount:Math.round(total*0.5),note:"Половина бюджета — для старта. Остальное — билеты, бар, гранты."},
+    investor:["Участие в прибыли пропорционально вкладу.","Кредит в титрах на всех материалах.","Приоритетный доступ к следующим проектам.","Полный отчёт ежемесячно."]};
+  var plan={brief:b,variant:v,seed:seed,sem:sem,
+    concept:{title:title,logline:logline,theme:theme,image:image,manifesto:manifesto,score:score,scoreText:scoreText,tactics:tactics,type:ti.label,scale:si.label},
+    drama:{acts:acts,totalHours:cur-start},
+    res:{total:total,breakdown:bd,crew:si.crew,partners:partners,calendar:cal,months:months},
+    risk:{items:rs},symbols:syms,pitch:pitch};
+  plan.money=buildMoney(plan);plan.sponsors=buildSponsors(plan);plan.grants=GRANTS.slice(0);plan.benchmark=BENCH[b.type]||BENCH.other;
+  plan.lab=buildLab(plan);
+  return plan;
+}
+
+var STATE={plan:null,tab:"concept",variant:0};
+function renderWelcome(){
+  $("#tabs").classList.remove("visible");
+  $("#pane").innerHTML='<div class="welcome"><h2>NOX STUDIO</h2><p class="lead">Из невозможной идеи — в постановочный план, который даёт деньги.</p><div class="steps"><div><b>1</b><span>Опишите идею, тип, масштаб.</span></div><div><b>2</b><span>«Разработать проект».</span></div><div><b>3</b><span>Смотрите <b>Драматургию</b> (свет, звук), <b>Сценографию</b> (схемы), <b>Запуск</b> (лаборатория).</span></div><div><b>4</b><span>Скачайте <b>пакет</b>. PDF — через Ctrl+P.</span></div></div></div>';
+}
+function renderConcept(p){
+  var c=p.concept;
+  var sc=c.score<=3?"#6f8a5a":c.score<=6?"#c9a24b":"#8c3b2e";
+  var h='<div class="kicker">01 · Концепт</div><h2>'+esc(c.title)+'</h2><p class="lead">'+esc(c.logline)+'</p>';
+  h+='<div class="block"><div class="kicker">Что студия услышала</div><p><b>Действия:</b> '+esc(p.sem.verbs.join(", "))+'</p><p><b>Объекты:</b> '+esc(p.sem.subjects.join(", "))+'</p><p style="margin:0"><b>Место:</b> '+esc(p.sem.places.join(", "))+'</p></div>';
+  h+='<div class="block"><div class="kicker">Тема</div><p style="margin:0">'+esc(c.theme)+'</p></div>';
+  h+='<div class="block"><div class="kicker">Главный образ</div><p style="font-family:Georgia,serif;font-size:14px;margin:0">'+esc(c.image)+'</p></div>';
+  h+='<div class="pull">'+esc(c.manifesto)+'</div>';
+  h+='<div class="block"><div class="kicker">Диагноз невозможности</div><div class="diag"><div class="num" style="color:'+sc+'">'+c.score+'<small>/10</small></div><div class="txt"><div class="bar"><i style="width:'+(c.score*10)+'%;background:'+sc+'"></i></div><p style="margin:4px 0 0;font-size:12.5px">'+esc(c.scoreText)+'</p></div></div></div>';
+  h+='<div class="block"><div class="kicker">Как разбить невозможность</div>';
+  for(var j=0;j<c.tactics.length;j++){h+='<p style="margin-bottom:7px;font-size:13px"><b>'+esc(c.tactics[j][0])+'.</b> '+esc(c.tactics[j][1])+'</p>'}
+  h+='</div><div class="symbols"><div class="kicker">Символы и мотивы</div><ul>';
+  for(var k=0;k<p.symbols.length;k++){h+='<li>'+esc(p.symbols[k])+'</li>'}
+  h+='</ul></div><div class="tags"><span>'+esc(c.type)+'</span><span>'+esc(c.scale)+'</span>'+(p.variant>0?'<span>Вариант '+(p.variant+1)+'</span>':'')+'</div>';
+  $("#pane").innerHTML=h;
+}
+function renderDrama(p){
+  var d=p.drama,w=460,ht=120,x0=38,y0=18,yb=100;
+  var pts="";
+  for(var i=0;i<d.acts.length;i++){var x=x0+(i*(w-56)/(d.acts.length-1)),y=yb-(d.acts[i].tension/10)*(yb-y0);pts+=x.toFixed(1)+","+y.toFixed(1)+" "}
+  var svg='<svg viewBox="0 0 '+w+' '+(ht+18)+'" preserveAspectRatio="xMidYMid meet" style="width:100%;height:auto;display:block">';
+  svg+='<line x1="'+x0+'" y1="'+yb+'" x2="'+(w-18)+'" y2="'+yb+'" stroke="#ddd6c6"/>';
+  svg+='<line x1="'+x0+'" y1="'+y0+'" x2="'+x0+'" y2="'+yb+'" stroke="#ddd6c6"/>';
+  svg+='<text x="'+(x0-6)+'" y="'+(y0+4)+'" text-anchor="end" font-size="8" fill="#9a9384">10</text>';
+  svg+='<text x="'+(x0-6)+'" y="'+(yb+4)+'" text-anchor="end" font-size="8" fill="#9a9384">0</text>';
+  svg+='<polyline points="'+pts.trim()+'" fill="none" stroke="#a8843c" stroke-width="2.5"/>';
+  for(var j=0;j<d.acts.length;j++){
+    var x2=x0+(j*(w-56)/(d.acts.length-1)),y2=yb-(d.acts[j].tension/10)*(yb-y0);
+    var peak=d.acts[j].climax;
+    svg+='<circle cx="'+x2+'" cy="'+y2+'" r="'+(peak?6:4)+'" fill="'+(peak?"#8c3b2e":"#a8843c")+'"/>';
+    svg+='<text x="'+x2+'" y="'+(yb+14)+'" text-anchor="middle" font-size="9" fill="#6b6459">'+(j+1)+'</text>';
+  }
+  svg+='</svg>';
+  var h='<div class="kicker">02 · Драматургия</div><h2>Партитура</h2><p class="muted" style="margin-bottom:10px">Пять актов. Свет, звук, что в кадре, что делает перформер.</p>';
+  h+='<div class="tension-wrap"><div class="kicker">Кривая напряжения</div>'+svg+'</div>';
+  for(var k=0;k<d.acts.length;k++){
+    var a=d.acts[k];
+    h+='<div class="cue'+(a.climax?" climax":"")+'"><div class="cue-h"><span class="cue-n">Акт '+(k+1)+'</span><span class="cue-name">'+esc(a.name)+'</span><span class="cue-t">'+esc(a.time)+'</span><span class="cue-tens">'+a.tension+'/10</span></div><div class="cue-grid">';
+    h+='<div><b>Мизансцена</b><p>'+esc(a.space)+'</p></div>';
+    h+='<div><b>Действие</b><p>'+esc(a.action)+'</p></div>';
+    h+='<div><b>Свет</b><p>'+esc(a.light)+'</p></div>';
+    h+='<div><b>Звук</b><p>'+esc(a.sound)+'</p></div>';
+    h+='<div><b>Что в кадре</b><p>'+esc(a.objects)+'</p></div>';
+    h+='<div><b>Перформер</b><p>'+esc(a.performer)+'</p></div>';
+    h+='</div></div>';
+  }
+  $("#pane").innerHTML=h;
+}
+function planSvg(i){
+  var o='<svg viewBox="0 0 200 130" preserveAspectRatio="xMidYMid meet" style="width:100%;height:auto;display:block">';
+  o+='<rect width="200" height="130" fill="#efe8d8"/>';
+  o+='<rect x="22" y="18" width="156" height="94" fill="#fffdf8" stroke="#c8a55b" stroke-width="1.5"/>';
+  o+='<path d="M6,65 L20,65" stroke="#8c3b2e" stroke-width="2"/><text x="4" y="58" font-size="6" fill="#8c3b2e">вход</text>';
+  o+='<path d="M180,65 L194,65" stroke="#3d6b4a" stroke-width="2"/><text x="176" y="58" font-size="6" fill="#3d6b4a">выход</text>';
+  if(i===0){o+='<text x="100" y="68" text-anchor="middle" font-size="8" fill="#9a9384">пусто</text><circle cx="55" cy="85" r="2.5" fill="#8c3b2e"/>'}
+  else if(i===1){o+='<rect x="85" y="50" width="30" height="30" fill="#a8843c" opacity="0.5"/><text x="100" y="68" text-anchor="middle" font-size="7" fill="#4a3a12">объект</text>'}
+  else if(i===2){o+='<circle cx="100" cy="65" r="13" fill="#a8843c" opacity="0.5"/><circle cx="55" cy="40" r="3.5" fill="#8c3b2e"/><circle cx="145" cy="40" r="3.5" fill="#8c3b2e"/><circle cx="55" cy="90" r="3.5" fill="#8c3b2e"/><circle cx="145" cy="90" r="3.5" fill="#8c3b2e"/><circle cx="100" cy="35" r="3.5" fill="#8c3b2e"/><circle cx="100" cy="95" r="3.5" fill="#8c3b2e"/>'}
+  else if(i===3){o+='<rect x="115" y="50" width="28" height="28" fill="#a8843c" opacity="0.5"/><path d="M55,65 L105,65" stroke="#8c3b2e" stroke-width="1.3" stroke-dasharray="3 2"/>'}
+  else{o+='<text x="100" y="68" text-anchor="middle" font-size="8" fill="#9a9384">след</text>'}
+  o+='</svg>';return o;
+}
+function renderSceno(p){
+  var h='<div class="kicker">03 · Сценография</div><h2>Пространство и движение</h2><p class="muted" style="margin-bottom:10px">Схемы — не эскизы, но видно: где объект, где люди, куда идёт поток.</p>';
+  var mn='<svg viewBox="0 0 500 260" preserveAspectRatio="xMidYMid meet" style="width:100%;height:auto;display:block">';
+  mn+='<rect width="500" height="260" fill="#efe8d8"/>';
+  mn+='<rect x="55" y="35" width="390" height="190" fill="#fffdf8" stroke="#c8a55b" stroke-width="2"/>';
+  mn+='<path d="M18,130 L52,130" stroke="#8c3b2e" stroke-width="3"/><text x="16" y="120" font-size="10" fill="#8c3b2e">ВХОД</text>';
+  mn+='<path d="M448,130 L482,130" stroke="#3d6b4a" stroke-width="3"/><text x="452" y="120" font-size="10" fill="#3d6b4a">ВЫХОД</text>';
+  mn+='<circle cx="250" cy="130" r="32" fill="#a8843c" opacity="0.4"/>';
+  mn+='<text x="250" y="135" text-anchor="middle" font-size="10" fill="#4a3a12">'+esc(p.sem.subjects[0]).substring(0,10)+'</text>';
+  mn+='<text x="120" y="70" font-size="9" fill="#9a9384">ЗОНА A</text>';
+  mn+='<text x="370" y="70" font-size="9" fill="#9a9384">ЗОНА B</text>';
+  mn+='<line x1="55" y1="130" x2="445" y2="130" stroke="#ddd6c6" stroke-dasharray="4 4"/>';
+  mn+='<line x1="250" y1="35" x2="250" y2="225" stroke="#ddd6c6" stroke-dasharray="4 4"/>';
+  mn+='</svg>';
+  h+='<div class="sceno-main"><div class="kicker">Общий план · оси и зоны</div>'+mn+'<p class="muted" style="font-size:11px;margin:6px 0 0">Вход слева, выход справа. Главная ось делит на зоны A и B.</p></div>';
+  h+='<div class="sceno-acts">';
+  for(var i=0;i<p.drama.acts.length;i++){h+='<div class="sceno-act"><div class="t">Акт '+(i+1)+'</div>'+planSvg(i)+'<h5>'+esc(p.drama.acts[i].name)+'</h5></div>'}
+  h+='</div>';
+  h+='<div class="symbols"><div class="kicker">Символы и мотивы</div><ul>';
+  for(var k=0;k<p.symbols.length;k++){h+='<li>'+esc(p.symbols[k])+'</li>'}
+  h+='</ul></div>';
+  $("#pane").innerHTML=h;
+}
+function renderMoney(p){
+  var m=p.money,t=p.res.total,b=p.benchmark,r=p.res;
+  var h='<div class="kicker">04 · Деньги и ресурсы</div><h2>Доходы и окупаемость</h2><p class="muted" style="margin-bottom:10px">Продюсер смотрит сюда первым.</p>';
+  h+='<div class="pack-cta"><div><b>Документ для продюсера</b><div class="muted">Готовый пакет — 10 страниц с финансами.</div></div><button onclick="window.__exportPack()">Скачать пакет</button></div>';
+  h+='<div class="block"><div class="kicker">Три сценария · бюджет '+money(t)+'</div><div class="scen-grid">';
+  for(var i=0;i<m.scenarios.length;i++){
+    var s=m.scenarios[i],cls=s.profit>=0?"pos":"neg";
+    h+='<div class="scen"><h4>'+esc(s.label)+'</h4><div class="big '+cls+'">'+(s.profit>=0?'+':'−')+money(Math.abs(s.profit)).replace("≈ ","")+'</div><div class="sub">'+(s.profit>=0?'прибыль':'дефицит')+' · '+s.attendees+' чел.</div>';
+    if(m.ticketed)h+='<div class="line"><span>Билеты</span><b>'+money(s.tickets)+'</b></div>';
+    h+='<div class="line"><span>Бар</span><b>'+money(s.bar)+'</b></div><div class="line"><span>Спонсоры</span><b>'+money(s.sponsor)+'</b></div><div class="line"><span>Гранты</span><b>'+money(s.grants)+'</b></div><div class="line"><span>Доход</span><b>'+money(s.total)+'</b></div></div>';
+  }
+  h+='</div><p class="muted" style="font-size:11px">Пессим: 40% зала, спонсоры 50%. База: 70%, 100%. Оптим: 95%, 150%.</p></div>';
+  h+='<div class="block"><div class="kicker">Точка безубыточности</div><p>При '+m.breakEven.baseAttendees+' зрителях нужно спонсорских:</p><p style="font-family:Georgia,serif;font-size:22px;color:#a8843c;margin:5px 0">'+money(m.breakEven.sponsorNeeded)+'</p><table>';
+  if(m.ticketed)h+='<tr><td>Билеты</td><td class="num">'+money(m.breakEven.ticketRevenue)+'</td></tr>';
+  h+='<tr><td>Бар</td><td class="num">'+money(m.breakEven.barRevenue)+'</td></tr><tr><td>Гранты</td><td class="num">'+money(m.breakEven.grantsRevenue)+'</td></tr><tr><td><b>Не хватает</b></td><td class="num"><b>'+money(m.breakEven.sponsorNeeded)+'</b></td></tr></table></div>';
+  h+='<div class="block"><div class="kicker">Смета · '+money(r.total)+'</div><table><tr><th>Статья</th><th class="num">Сумма</th></tr>';
+  for(var j=0;j<r.breakdown.length;j++){h+='<tr><td>'+esc(r.breakdown[j].name)+'</td><td class="num">'+money(r.breakdown[j].sum)+'</td></tr>'}
+  h+='</table></div>';
+  h+='<div class="block"><div class="kicker">По рынку</div><p style="margin:0;font-size:12.5px"><b>Аналог:</b> '+esc(b.example)+' · '+esc(b.budget)+' · '+esc(b.attendees)+'</p><p class="muted" style="margin:4px 0 0;font-size:11px">'+esc(b.note)+'</p></div>';
+  $("#pane").innerHTML=h;
+}
+function renderSponsors(p){
+  var h='<div class="kicker">05 · Спонсоры и гранты</div><h2>Откуда взять деньги</h2><p class="muted" style="margin-bottom:10px">5 пакетов и 6 программ.</p>';
+  h+='<div class="pack-cta"><div><b>Спонсорские пакеты</b><div class="muted">В пакете для продюсера — отдельный раздел.</div></div><button onclick="window.__exportPack()">Скачать пакет</button></div>';
+  h+='<div class="block"><div class="kicker">Спонсорские пакеты</div>';
+  for(var i=0;i<p.sponsors.length;i++){
+    var t=p.sponsors[i],ps=t.price>0?moneyExact(t.price):"in-kind";
+    h+='<div class="sponsor-tier"><h3>'+esc(t.name)+'</h3><div class="price">'+ps+'</div><ul>';
+    for(var j=0;j<t.what.length;j++){h+='<li>'+esc(t.what[j])+'</li>'}
+    h+='</ul><div class="targets"><b>Кому:</b> '+esc(t.targets)+'</div></div>';
+  }
+  h+='</div><div class="block"><div class="kicker">Гранты</div>';
+  for(var k=0;k<p.grants.length;k++){var g=p.grants[k];h+='<div class="grant-card"><h4>'+esc(g.name)+'</h4><div class="meta"><b>'+esc(g.max)+'</b> · '+esc(g.deadline)+'</div><p class="fit">'+esc(g.fit)+'. <b>Что:</b> '+esc(g.effort)+'.</p></div>'}
+  h+='</div>';
+  $("#pane").innerHTML=h;
+}
+function renderRisk(p){
+  var sn={high:"высокий",med:"средний",low:"низкий"};
+  var h='<div class="kicker">06 · Риски</div><h2>Что может рухнуть</h2><p class="muted" style="margin-bottom:10px">Продюсер, который видит риски, — надёжный.</p><div class="block" style="padding:0 12px">';
+  for(var i=0;i<p.risk.items.length;i++){var it=p.risk.items[i];h+='<div class="risk"><div class="sev '+it.s+'"></div><div><b>'+esc(it.t)+' · '+sn[it.s]+'</b><div class="fix">'+esc(it.fix)+'</div></div></div>'}
+  h+='</div>';
+  $("#pane").innerHTML=h;
+}
+function renderLaunch(){
+  var p=STATE.plan;
+  var h='<div class="kicker">07 · Запуск</div><h2>Лаборатория и первые деньги</h2><p class="muted" style="margin-bottom:10px">Лаборатория снимает главный риск до старта. Деньги — от действий на этой неделе.</p>';
+  h+='<div class="pack-cta"><div><b>Пакет + one-pager</b><div class="muted">Два файла, с которыми ты идёшь к деньгам.</div></div><button onclick="window.__exportPack()">Скачать пакет</button></div>';
+  h+='<div class="lab-block">';
+  h+='<div class="kicker">Лаборатория вокруг события — что это и зачем</div>';
+  h+='<p>Это <b>не репетиция и не превью</b>. Это исследовательская фаза: за несколько недель до события вы показываете один фрагмент малой группе, снимаете на видео и собираете обратную связь. Пока не поздно.</p>';
+  h+='<p><b>Зачем:</b> проверить, работает ли главный образ; дать продюсеру и грантодателю артефакт «мы уже пробовали»; собрать 15-30 амбассадоров, которые приведут остальных; сделать материал для медиа.</p>';
+  h+='<p><b>Где:</b> то же место, если доступно; или пространство-двойник (ангар вместо площади, студия вместо набережной); или у партнёра — музей, театр, вуз дают зал и стажёров.</p>';
+  h+='</div>';
+  if(p&&p.lab){
+    h+='<div class="block"><div class="kicker">Лаборатория для этого проекта</div><table>';
+    h+='<tr><td style="color:var(--mu);width:45%">Длительность</td><td><b>'+p.lab.weeks+' недель</b> до основного монтажа</td></tr>';
+    h+='<tr><td style="color:var(--mu)">Сессий</td><td><b>'+p.lab.sessions+'</b></td></tr>';
+    h+='<tr><td style="color:var(--mu)">Зрителей за сессию</td><td><b>'+p.lab.audienceSize+'</b> (не публика — свидетели)</td></tr>';
+    h+='<tr><td style="color:var(--mu)">Бюджет</td><td><b>'+money(p.lab.budget)+'</b> (7% от сметы)</td></tr>';
+    h+='<tr><td style="color:var(--mu)">Где</td><td>'+esc(p.lab.space)+'</td></tr>';
+    h+='<tr><td style="color:var(--mu)">Формат</td><td>'+esc(p.lab.format)+'</td></tr>';
+    h+='</table></div>';
+    h+='<div class="block"><div class="kicker">Что тестируем</div><ul style="padding-left:16px;margin:0">';
+    for(var li=0;li<p.lab.what.length;li++){h+='<li style="margin-bottom:4px;font-size:12.5px">'+esc(p.lab.what[li])+'</li>'}
+    h+='</ul></div>';
+    h+='<div class="block"><div class="kicker">Что на выходе</div><ul style="padding-left:16px;margin:0">';
+    for(var lo=0;lo<p.lab.outputs.length;lo++){h+='<li style="margin-bottom:4px;font-size:12.5px">'+esc(p.lab.outputs[lo])+'</li>'}
+    h+='</ul></div>';
+    h+='<div class="block"><div class="kicker">Как провести — 4 шага</div><ul style="padding-left:16px;margin:0">';
+    for(var la=0;la<p.lab.asks.length;la++){h+='<li style="margin-bottom:4px;font-size:12.5px">'+esc(p.lab.asks[la])+'</li>'}
+    h+='</ul></div>';
+  }
+  h+='<div class="block"><div class="kicker">6 путей к первым деньгам</div>';
+  for(var i=0;i<FAST.length;i++){var f=FAST[i];h+='<div class="fast"><div class="when">'+esc(f.when)+'</div><h4>'+esc(f.title)+'</h4><p>'+esc(f.desc)+'</p></div>'}
+  h+='</div><div class="block"><div class="kicker">План на 7 дней</div>';
+  for(var j=0;j<PLAN7.length;j++){var d=PLAN7[j];h+='<div class="day"><b>'+esc(d.day)+'</b><div>'+esc(d.text)+'</div></div>'}
+  h+='</div><div class="block"><div class="kicker">Что спросит продюсер</div>';
+  for(var k=0;k<CHECK_Q.length;k++){h+='<div class="checklist-q"><span class="n">'+(k+1)+'</span><span>'+esc(CHECK_Q[k])+'</span></div>'}
+  h+='<p class="muted" style="margin-top:8px;font-size:11px">Если на 3+ вопроса нет ответа — продюсер скажет «нет».</p></div>';
+  h+='<div class="block"><div class="kicker">One-pager</div><p>Одна страница к первому письму.</p><button class="btn gold" onclick="window.__exportOnePager()" style="margin-top:5px">Скачать one-pager</button></div>';
+  $("#pane").innerHTML=h;
+}
+function renderPitch(p){
+  var pi=p.pitch;
+  var h='<div class="kicker">08 · Питч</div><h2>Одна страница</h2><p class="muted" style="margin-bottom:10px">То, что говоришь вслух.</p><div class="pitch">';
+  h+='<h2>'+esc(pi.title)+'</h2><div class="sub">'+esc(pi.type)+' · '+esc(pi.scale)+'</div>';
+  h+='<div class="h">Что это</div><p>'+esc(pi.logline)+'</p>';
+  h+='<div class="h">Главный образ</div><p style="font-family:Georgia,serif;font-size:14px">'+esc(pi.image)+'</p>';
+  h+='<div class="h">Зачем</div><p>'+esc(pi.why)+'</p>';
+  h+='<div class="h">Из чего состоит</div><ul>';
+  for(var i=0;i<pi.what.length;i++){h+='<li>'+esc(pi.what[i])+'</li>'}
+  h+='</ul><div class="h">Параметры</div><table style="margin-bottom:10px">';
+  h+='<tr><td style="color:var(--mu)">Аудитория</td><td>'+esc(pi.audience)+'</td></tr><tr><td style="color:var(--mu)">Бюджет</td><td>'+esc(pi.budget)+'</td></tr><tr><td style="color:var(--mu)">Сроки</td><td>'+esc(pi.timeline)+'</td></tr><tr><td style="color:var(--mu)">Локация</td><td>'+esc(pi.location)+'</td></tr></table>';
+  h+='<div class="h">Что просим</div><p style="font-family:Georgia,serif;font-size:17px;color:#a8843c">'+money(pi.ask.amount)+'</p><p class="muted">'+esc(pi.ask.note)+'</p>';
+  h+='<div class="h">Что получает инвестор</div><ul>';
+  for(var j=0;j<pi.investor.length;j++){h+='<li>'+esc(pi.investor[j])+'</li>'}
+  h+='</ul><div class="h">Следующий шаг</div><ul>';
+  for(var k=0;k<pi.next.length;k++){h+='<li>'+esc(pi.next[k])+'</li>'}
+  h+='</ul></div>';
+  $("#pane").innerHTML=h;
+}
+function renderTab(){
+  if(!STATE.plan){renderWelcome();return}
+  $("#tabs").classList.add("visible");
+  $$("#tabs button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-tab")===STATE.tab)});
+  var t=STATE.tab;
+  if(t==="concept")renderConcept(STATE.plan);
+  else if(t==="drama")renderDrama(STATE.plan);
+  else if(t==="sceno")renderSceno(STATE.plan);
+  else if(t==="money")renderMoney(STATE.plan);
+  else if(t==="sponsors")renderSponsors(STATE.plan);
+  else if(t==="risk")renderRisk(STATE.plan);
+  else if(t==="launch")renderLaunch();
+  else if(t==="pitch")renderPitch(STATE.plan);
+}
+
+var LIB_DEFAULT=[
+  {idea:"Затопить главную площадь и дать на воде оперу",type:"ceremony",scale:"city",budget:"large",timeline:"year",location:"площадь"},
+  {idea:"Построить город изо льда и сжечь его в финале",type:"festival",scale:"regional",budget:"medium",timeline:"year",location:"набережная"},
+  {idea:"Запустить по улицам поезд-театр без рельсов",type:"immersive",scale:"city",budget:"medium",timeline:"season",location:"улицы"},
+  {idea:"Посадить на крыше оркестр и играть на закате",type:"concert",scale:"city",budget:"small",timeline:"season",location:"крыша"},
+  {idea:"Шествие из 10 000 фонарей",type:"procession",scale:"regional",budget:"medium",timeline:"year",location:"центр"},
+  {idea:"Превратить подземный переход в лес",type:"installation",scale:"chamber",budget:"small",timeline:"season",location:"переход"},
+  {idea:"Ночь, когда весь город говорит шёпотом",type:"holiday",scale:"regional",budget:"small",timeline:"season",location:"город"},
+  {idea:"Копия города из песка, которую смывает прилив",type:"installation",scale:"city",budget:"medium",timeline:"season",location:"пляж"},
+  {idea:"Опера в цеху, где зрители стоят на конвейере",type:"immersive",scale:"city",budget:"large",timeline:"year",location:"цех"},
+  {idea:"Фестиваль в одном трамвае",type:"festival",scale:"chamber",budget:"micro",timeline:"sprint",location:"трамвай"},
+  {idea:"1000 музыкантов на площади без дирижёра",type:"concert",scale:"international",budget:"grand",timeline:"long",location:"площадь"},
+  {idea:"Церемония, где главный герой — тишина",type:"ceremony",scale:"chamber",budget:"small",timeline:"season",location:"двор"}
+];
+var LIB_KEY="nox_lib_v1";
+function getLib(){try{var s=JSON.parse(localStorage.getItem(LIB_KEY)||"null");if(s&&Array.isArray(s))return s}catch(e){}return LIB_DEFAULT.slice(0)}
+function setLib(l){try{localStorage.setItem(LIB_KEY,JSON.stringify(l))}catch(e){}}
+function renderLibrary(){
+  var box=$("#library");box.innerHTML="";
+  var list=getLib();
+  if(!list.length){box.innerHTML='<p class="muted" style="font-size:11.5px;margin:0 0 5px">Пусто. Добавьте свою или восстановите.</p>';return}
+  list.forEach(function(item,idx){
+    var row=document.createElement("div");row.className="chip-row";
+    var b=document.createElement("button");b.className="chip";b.textContent=item.idea;
+    b.onclick=function(){$("#idea").value=item.idea;$("#type").value=item.type||"";$("#scale").value=item.scale||"";$("#budget").value=item.budget||"";$("#timeline").value=item.timeline||"";$("#location").value=item.location||"";updateMeter();updateGen()};
+    var x=document.createElement("button");x.className="chip-x";x.textContent="×";x.title="Удалить";
+    x.onclick=function(){var l=getLib();l.splice(idx,1);setLib(l);renderLibrary()};
+    row.appendChild(b);row.appendChild(x);box.appendChild(row);
+  });
+}
+function addLib(){var v=$("#libNew").value.trim();if(!v)return;var l=getLib();l.unshift({idea:v});setLib(l);$("#libNew").value="";renderLibrary()}
+function updateMeter(){
+  var f=["idea","type","scale","audience","budget","timeline","location"],n=0;
+  f.forEach(function(x){if($("#"+x).value&&String($("#"+x).value).trim()!=="")n++});
+  $("#meterFill").style.width=Math.round(n/f.length*100)+"%";
+  $("#meterText").textContent=n+" из "+f.length;
+  var c=[["Идея",!!$("#idea").value.trim()],["Тип",!!$("#type").value],["Масштаб",!!$("#scale").value],["Бюджет",!!$("#budget").value],["Сроки",!!$("#timeline").value],["Локация",!!$("#location").value.trim()],["Готов",!!STATE.plan]];
+  var cl=$("#checklist");cl.innerHTML="";
+  c.forEach(function(x){var d=document.createElement("div");d.className="check"+(x[1]?"":" off");d.innerHTML='<i>'+(x[1]?"✓":"○")+'</i><span>'+x[0]+'</span>';cl.appendChild(d)});
+}
+function updateGen(){$("#btnGenerate").disabled=!($("#idea").value.trim()&&$("#type").value&&$("#scale").value)}
+function enablePost(){$("#btnCopyPitch").disabled=false;$("#btnPrint").disabled=false;$("#btnPack").disabled=false;$("#btnOnePager").disabled=false;$("#btnAnother").style.display="block"}
+function download(fn,c,mime){var blob=new Blob([c],{type:mime||"text/plain"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=fn;document.body.appendChild(a);a.click();setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(url)},100)}
+
+function mainSVG(p){
+  var s='<svg viewBox="0 0 500 260" preserveAspectRatio="xMidYMid meet" style="width:100%;height:auto;display:block;border:1px solid #ddd6c6;border-radius:4px">';
+  s+='<rect width="500" height="260" fill="#efe8d8"/>';
+  s+='<rect x="55" y="35" width="390" height="190" fill="#fffdf8" stroke="#c8a55b" stroke-width="2"/>';
+  s+='<path d="M18,130 L52,130" stroke="#8c3b2e" stroke-width="3"/><text x="16" y="120" font-size="10" fill="#8c3b2e">ВХОД</text>';
+  s+='<path d="M448,130 L482,130" stroke="#3d6b4a" stroke-width="3"/><text x="452" y="120" font-size="10" fill="#3d6b4a">ВЫХОД</text>';
+  s+='<circle cx="250" cy="130" r="32" fill="#a8843c" opacity="0.4"/>';
+  s+='<text x="250" y="135" text-anchor="middle" font-size="10" fill="#4a3a12">'+esc(p.sem.subjects[0]).substring(0,10)+'</text>';
+  s+='<line x1="55" y1="130" x2="445" y2="130" stroke="#ddd6c6" stroke-dasharray="4 4"/>';
+  s+='<line x1="250" y1="35" x2="250" y2="225" stroke="#ddd6c6" stroke-dasharray="4 4"/>';
+  s+='</svg>';return s;
+}
+function exportPack(){
+  if(!STATE.plan)return;
+  var p=STATE.plan;
+  var h='<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+esc(p.pitch.title)+'</title><style>';
+  h+='body{font-family:Georgia,serif;color:#1d1b16;background:#f4efe4;margin:0;line-height:1.5;font-size:13px}';
+  h+='.page{background:#fffdf8;max-width:820px;margin:0 auto;padding:36px 46px;border-bottom:8px solid #f4efe4;page-break-after:always}.page:last-child{page-break-after:auto;border:none}';
+  h+='h1{font-size:28px;margin:0 0 4px;font-weight:normal}h2{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#a08a5a;margin:20px 0 8px;font-weight:600;border-bottom:1px solid #ddd6c6;padding-bottom:5px}h3{font-size:16px;margin:12px 0 4px;font-weight:normal}p{margin:0 0 9px}';
+  h+='table{border-collapse:collapse;width:100%;margin:5px 0 10px}th,td{padding:5px 0;border-bottom:1px solid #efe9dc;text-align:left;vertical-align:top}th{font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:#a08a5a}td.num{text-align:right}td.pos{color:#3d6b4a;font-weight:600}td.neg{color:#8c3b2e;font-weight:600}';
+  h+='.cover{text-align:center;padding:130px 40px 40px}.cover h1{font-size:38px;margin-bottom:8px}.cover .sub{font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:#a08a5a;margin-bottom:28px}.cover .meta{font-size:12.5px;color:#6b6459;margin-top:36px}';
+  h+='.kicker{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#a08a5a;margin-bottom:5px}.lead{font-size:15px;line-height:1.5;margin-bottom:14px}.big{font-size:22px;color:#a8843c;margin:3px 0}.block{background:#f9f4e8;border-left:3px solid #c8a55b;padding:10px 14px;margin-bottom:10px}.block.dark{background:#f3e6c8}';
+  h+='.scen-row{display:flex;gap:8px;margin:8px 0 12px;flex-wrap:wrap}.scen-box{flex:1;min-width:160px;background:#fffdf8;border:1px solid #ddd6c6;border-radius:5px;padding:10px}.scen-box h4{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:#a08a5a;margin:0 0 5px;font-weight:600}';
+  h+='.tier{background:#fffdf8;border:1px solid #ddd6c6;border-radius:5px;padding:10px 12px;margin-bottom:8px}.tier h3{margin:0 0 2px;font-size:14px}.tier .price{font-size:16px;color:#a8843c;margin-bottom:5px}.tier ul{padding-left:14px;margin:5px 0}.tier li{margin-bottom:2px;font-size:12px}';
+  h+='.footer{margin-top:24px;padding-top:10px;border-top:1px solid #ddd6c6;font-size:10.5px;color:#9a9384;display:flex;justify-content:space-between}ul.list{padding-left:16px;margin:5px 0 10px}ul.list li{margin-bottom:3px}';
+  h+='@media print{body{background:#fff}.page{max-width:none;margin:0;padding:18mm 16mm;border:none}}';
+  h+='</style></head><body>';
+  h+='<div class="page cover"><div class="sub">'+esc(p.pitch.type)+' · '+esc(p.pitch.scale)+'</div><h1>'+esc(p.pitch.title)+'</h1><p style="font-size:15px;max-width:500px;margin:18px auto">'+esc(p.pitch.logline)+'</p><div class="meta">Пакет для продюсера<br>NOX STUDIO · '+new Date().toLocaleDateString("ru-RU")+'</div></div>';
+  h+='<div class="page"><div class="kicker">Executive summary</div><h1>'+esc(p.pitch.title)+'</h1><p class="lead">'+esc(p.pitch.logline)+'</p>';
+  h+='<div class="block dark"><div class="kicker">Что просим</div><div class="big">'+money(p.pitch.ask.amount)+'</div><p style="margin:0;font-size:11.5px">'+esc(p.pitch.ask.note)+'</p></div>';
+  h+='<h2>Что получает инвестор</h2><ul class="list">';
+  for(var i=0;i<p.pitch.investor.length;i++){h+='<li>'+esc(p.pitch.investor[i])+'</li>'}
+  h+='</ul><h2>Финансы одним взглядом</h2><table><tr><th>Сценарий</th><th class="num">Доход</th><th class="num">Результат</th></tr>';
+  for(var s=0;s<p.money.scenarios.length;s++){var x=p.money.scenarios[s];h+='<tr><td>'+esc(x.label)+'</td><td class="num">'+money(x.total)+'</td><td class="num '+(x.profit>=0?'pos':'neg')+'">'+(x.profit>=0?'+':'−')+money(Math.abs(x.profit)).replace("≈ ","")+'</td></tr>'}
+  h+='</table><h2>Следующий шаг</h2><p>'+esc(p.pitch.next[0])+'</p><div class="footer"><span>NOX STUDIO</span><span>1</span></div></div>';
+  h+='<div class="page"><div class="kicker">01 · Концепт</div><h1>Что это</h1><p class="lead">'+esc(p.concept.theme)+'</p><h2>Главный образ</h2><p style="font-size:14px">'+esc(p.concept.image)+'</p><h2>Манифест</h2><div class="block">'+esc(p.concept.manifesto)+'</div><h2>Символы</h2><ul class="list">';
+  for(var sy=0;sy<p.symbols.length;sy++){h+='<li>'+esc(p.symbols[sy])+'</li>'}
+  h+='</ul><h2>Диагноз · '+p.concept.score+'/10</h2><p>'+esc(p.concept.scoreText)+'</p><h2>Как разбить</h2>';
+  for(var j=0;j<p.concept.tactics.length;j++){h+='<p><b>'+esc(p.concept.tactics[j][0])+'.</b> '+esc(p.concept.tactics[j][1])+'</p>'}
+  h+='<div class="footer"><span>NOX STUDIO</span><span>2</span></div></div>';
+  h+='<div class="page"><div class="kicker">02 · Драматургия</div><h1>Пять актов</h1>';
+  for(var k=0;k<p.drama.acts.length;k++){var a=p.drama.acts[k];h+='<h3>'+(k+1)+'. '+esc(a.name)+' <span style="font-size:11px;color:#9a9384">'+esc(a.time)+' · '+a.tension+'/10</span></h3><p style="font-size:12.5px"><b>Мизансцена:</b> '+esc(a.space)+'<br><b>Действие:</b> '+esc(a.action)+'<br><b>Свет:</b> '+esc(a.light)+'<br><b>Звук:</b> '+esc(a.sound)+'<br><b>В кадре:</b> '+esc(a.objects)+'<br><b>Перформер:</b> '+esc(a.performer)+'</p>'}
+  h+='<div class="footer"><span>NOX STUDIO</span><span>3</span></div></div>';
+  h+='<div class="page"><div class="kicker">03 · Сценография</div><h1>Пространство</h1>'+mainSVG(p)+'<p style="font-size:11px;color:#6b6459">Вход слева, выход справа. Объект в центре, главная ось делит на зоны.</p><h2>Символы и мотивы</h2><ul class="list">';
+  for(var s2=0;s2<p.symbols.length;s2++){h+='<li>'+esc(p.symbols[s2])+'</li>'}
+  h+='</ul><div class="footer"><span>NOX STUDIO</span><span>4</span></div></div>';
+  h+='<div class="page"><div class="kicker">04 · Ресурсы и деньги</div><h1>Смета</h1><table><tr><th>Статья</th><th class="num">Сумма</th></tr>';
+  for(var r=0;r<p.res.breakdown.length;r++){h+='<tr><td>'+esc(p.res.breakdown[r].name)+'</td><td class="num">'+money(p.res.breakdown[r].sum)+'</td></tr>'}
+  h+='<tr><td><b>Итого</b></td><td class="num"><b>'+money(p.res.total)+'</b></td></tr></table>';
+  h+='<h2>Доходы по сценариям</h2><table><tr><th>Сценарий</th><th class="num">Доход</th><th class="num">Результат</th></tr>';
+  for(var s3=0;s3<p.money.scenarios.length;s3++){var y=p.money.scenarios[s3];h+='<tr><td>'+esc(y.label)+'</td><td class="num">'+money(y.total)+'</td><td class="num '+(y.profit>=0?'pos':'neg')+'">'+(y.profit>=0?'+':'−')+money(Math.abs(y.profit)).replace("≈ ","")+'</td></tr>'}
+  h+='</table><h2>Точка безубыточности</h2><p>При '+p.money.breakEven.baseAttendees+' зрителях нужно спонсорских: <b style="color:#a8843c">'+money(p.money.breakEven.sponsorNeeded)+'</b></p>';
+  h+='<h2>Команда</h2><p>Ядро: '+esc(p.res.crew)+' человек.</p><h2>Календарь · '+p.res.months+' мес.</h2>';
+  for(var cc=0;cc<p.res.calendar.length;cc++){var cal=p.res.calendar[cc];h+='<p style="margin-bottom:3px"><b>'+esc(cal.name)+'</b> — '+cal.months+' мес.</p>'}
+  h+='<div class="footer"><span>NOX STUDIO</span><span>5</span></div></div>';
+  h+='<div class="page"><div class="kicker">05 · Спонсоры и гранты</div><h1>Что предлагаем</h1>';
+  for(var sp=0;sp<p.sponsors.length;sp++){var t=p.sponsors[sp],pr=t.price>0?moneyExact(t.price):"in-kind";h+='<div class="tier"><h3>'+esc(t.name)+'</h3><div class="price">'+pr+'</div><ul>';for(var w=0;w<t.what.length;w++){h+='<li>'+esc(t.what[w])+'</li>'}h+='</ul><p style="font-size:10.5px;color:#6b6459;margin:0"><b>Кому:</b> '+esc(t.targets)+'</p></div>'}
+  h+='<h2>Гранты</h2>';
+  for(var g=0;g<p.grants.length;g++){var gr=p.grants[g];h+='<p style="font-size:12.5px;margin-bottom:6px"><b>'+esc(gr.name)+'</b> — до '+esc(gr.max)+'. '+esc(gr.fit)+'</p>'}
+  h+='<div class="footer"><span>NOX STUDIO</span><span>6</span></div></div>';
+  h+='<div class="page"><div class="kicker">Лаборатория вокруг события</div><h1>Как проверить до старта</h1><p class="lead">Не репетиция и не превью. Исследовательская фаза: показать один фрагмент малой группе, записать, скорректировать.</p><table><tr><td style="color:#6b6459;width:45%">Длительность</td><td><b>'+p.lab.weeks+' недель</b></td></tr><tr><td style="color:#6b6459">Сессий</td><td><b>'+p.lab.sessions+'</b></td></tr><tr><td style="color:#6b6459">Зрителей за сессию</td><td><b>'+p.lab.audienceSize+'</b></td></tr><tr><td style="color:#6b6459">Бюджет</td><td><b>'+money(p.lab.budget)+'</b> (7%)</td></tr><tr><td style="color:#6b6459">Где</td><td>'+esc(p.lab.space)+'</td></tr></table><h2>Что на выходе</h2><ul class="list">';
+  for(var lx=0;lx<p.lab.outputs.length;lx++){h+='<li>'+esc(p.lab.outputs[lx])+'</li>'}
+  h+='</ul><div class="footer"><span>NOX STUDIO</span><span>Л</span></div></div>';
+  h+='<div class="page"><div class="kicker">06 · Риски</div><h1>Что может рухнуть</h1><table><tr><th>Риск</th><th>Степень</th><th>Что делаем</th></tr>';
+  var sn={high:"высокий",med:"средний",low:"низкий"};
+  for(var ri=0;ri<p.risk.items.length;ri++){var it=p.risk.items[ri];h+='<tr><td><b>'+esc(it.t)+'</b></td><td>'+sn[it.s]+'</td><td>'+esc(it.fix)+'</td></tr>'}
+  h+='</table><div class="footer"><span>NOX STUDIO</span><span>7</span></div></div>';
+  h+='<div class="page"><div class="kicker">07 · Следующий шаг</div><h1>Что делаем сейчас</h1><ul class="list">';
+  for(var nx=0;nx<p.pitch.next.length;nx++){h+='<li>'+esc(p.pitch.next[nx])+'</li>'}
+  h+='</ul><h2>Контакт</h2><p>Свяжитесь с нами, чтобы обсудить участие.</p><div class="footer"><span>NOX STUDIO · '+new Date().toLocaleDateString("ru-RU")+'</span><span>8</span></div></div>';
+  h+='</body></html>';
+  download("nox-pack-"+safeName(p.pitch.title)+".html",h,"text/html");
+}
+function exportOnePager(){
+  if(!STATE.plan)return;
+  var p=STATE.plan;
+  var h='<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+esc(p.pitch.title)+'</title><style>';
+  h+='body{font-family:Georgia,serif;color:#1d1b16;background:#fff;margin:0;padding:28px 36px;line-height:1.5;font-size:13.5px}';
+  h+='h1{font-size:24px;margin:0 0 3px;font-weight:normal}.sub{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#a08a5a;margin-bottom:16px}';
+  h+='h2{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#a08a5a;margin:16px 0 5px;font-weight:600}p{margin:0 0 8px}';
+  h+='table{border-collapse:collapse;width:100%;margin:5px 0 10px}td{padding:4px 0;border-bottom:1px dotted #ddd6c6;font-size:12.5px;vertical-align:top}td:first-child{color:#6b6459;width:40%}';
+  h+='.big{font-size:18px;color:#a8843c;margin:3px 0}.footer{margin-top:20px;font-size:10.5px;color:#9a9384;border-top:1px solid #ddd6c6;padding-top:8px;display:flex;justify-content:space-between}';
+  h+='@media print{body{padding:18px 26px;font-size:12px}h1{font-size:20px}}';
+  h+='</style></head><body>';
+  h+='<h1>'+esc(p.pitch.title)+'</h1><div class="sub">'+esc(p.pitch.type)+' · '+esc(p.pitch.scale)+' · '+esc(p.pitch.timeline)+'</div>';
+  h+='<p style="font-size:14px">'+esc(p.pitch.logline)+'</p>';
+  h+='<h2>Главный образ</h2><p>'+esc(p.pitch.image)+'</p>';
+  h+='<h2>Параметры</h2><table><tr><td>Аудитория</td><td>'+esc(p.pitch.audience)+'</td></tr><tr><td>Бюджет</td><td>'+esc(p.pitch.budget)+'</td></tr><tr><td>Локация</td><td>'+esc(p.pitch.location)+'</td></tr><tr><td>Срок</td><td>'+p.res.months+' мес.</td></tr></table>';
+  h+='<h2>Финансы</h2><p>Базовый сценарий: '+(p.money.scenarios[1].profit>=0?'прибыль':'дефицит')+' <b class="big">'+money(Math.abs(p.money.scenarios[1].profit))+'</b></p>';
+  h+='<p>Спонсоров для выхода в ноль: <b class="big">'+money(p.money.breakEven.sponsorNeeded)+'</b></p>';
+  h+='<h2>Лаборатория</h2><p>'+p.lab.weeks+' нед · '+p.lab.sessions+' сессий · '+p.lab.audienceSize+' свидетелей · '+money(p.lab.budget)+'</p>';
+  h+='<h2>Что просим</h2><p class="big">'+money(p.pitch.ask.amount)+'</p><p style="font-size:11.5px;color:#6b6459">'+esc(p.pitch.ask.note)+'</p>';
+  h+='<h2>Что получает инвестор</h2><ul style="padding-left:16px;margin:4px 0 8px">';
+  for(var i=0;i<p.pitch.investor.length;i++){h+='<li style="margin-bottom:3px">'+esc(p.pitch.investor[i])+'</li>'}
+  h+='</ul><h2>Первый шаг</h2><p>'+esc(p.pitch.next[0])+'</p>';
+  h+='<div class="footer"><span>NOX STUDIO</span><span>'+new Date().toLocaleDateString("ru-RU")+'</span></div>';
+  h+='</body></html>';
+  download("nox-onepager-"+safeName(p.pitch.title)+".html",h,"text/html");
+}
+window.__exportPack=exportPack;window.__exportOnePager=exportOnePager;
+
+function fallbackCopy(txt){
+  var ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.left="-9999px";
+  document.body.appendChild(ta);ta.select();
+  try{document.execCommand("copy")}catch(e){}
+  document.body.removeChild(ta);
+}
+function copyText(txt,cb){
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(cb).catch(function(){fallbackCopy(txt);cb()});
+  }else{fallbackCopy(txt);cb()}
+}
+
+function bind(){
+  ["idea","type","scale","audience","budget","timeline","location"].forEach(function(id){
+    $("#"+id).addEventListener("input",function(){updateMeter();updateGen()});
+    $("#"+id).addEventListener("change",function(){updateMeter();updateGen()});
+  });
+  $("#btnGenerate").addEventListener("click",function(){
+    var b={idea:$("#idea").value.trim(),type:$("#type").value,scale:$("#scale").value,audience:$("#audience").value,budget:$("#budget").value,timeline:$("#timeline").value,location:$("#location").value.trim()};
+    if(!b.idea||!b.type||!b.scale)return;
+    STATE.variant=0;STATE.plan=buildPlan(b,0);STATE.tab="concept";
+    enablePost();renderTab();updateMeter();$("#variantTag").textContent="v7";
+  });
+  $("#btnAnother").addEventListener("click",function(){
+    if(!STATE.plan)return;STATE.variant++;
+    STATE.plan=buildPlan(STATE.plan.brief,STATE.variant);
+    renderTab();$("#variantTag").textContent="Вариант "+(STATE.variant+1);
+  });
+  $("#btnRandom").addEventListener("click",function(){
+    var l=getLib();if(!l.length)return;var it=l[Math.floor(Math.random()*l.length)];
+    $("#idea").value=it.idea;$("#type").value=it.type||"";$("#scale").value=it.scale||"";$("#budget").value=it.budget||"";$("#timeline").value=it.timeline||"";$("#location").value=it.location||"";
+    updateMeter();updateGen();
+  });
+  $$("#tabs button").forEach(function(b){b.addEventListener("click",function(){STATE.tab=b.getAttribute("data-tab");renderTab()})});
+  $("#btnCopyPitch").addEventListener("click",function(){
+    if(!STATE.plan)return;var pi=STATE.plan.pitch;
+    var text=pi.title+"\n"+pi.type+" · "+pi.scale+"\n\n"+pi.logline+"\n\nГЛАВНЫЙ ОБРАЗ\n"+pi.image+"\n\nЗАЧЕМ\n"+pi.why+"\n\nИЗ ЧЕГО\n"+pi.what.map(function(x){return"– "+x}).join("\n")+"\n\nЧТО ПРОСИМ\n"+money(pi.ask.amount)+"\n"+pi.ask.note+"\n\nЧТО ПОЛУЧАЕТ ИНВЕСТОР\n"+pi.investor.map(function(x){return"– "+x}).join("\n")+"\n\nСЛЕДУЮЩИЙ ШАГ\n"+pi.next.map(function(x){return"– "+x}).join("\n");
+    copyText(text,function(){
+      var b=$("#btnCopyPitch"),o="Скопировать питч в буфер";
+      b.textContent="✓ Скопировано — вставь через Ctrl+V";
+      setTimeout(function(){b.textContent=o},2500);
+    });
+  });
+  $("#btnPack").addEventListener("click",exportPack);
+  $("#btnOnePager").addEventListener("click",exportOnePager);
+  $("#btnPrint").addEventListener("click",function(){window.print()});
+  $("#libAdd").addEventListener("click",addLib);
+  $("#libNew").addEventListener("keydown",function(e){if(e.key==="Enter")addLib()});
+  $("#libReset").addEventListener("click",function(){if(confirm("Восстановить стандартную библиотеку? Ваши добавления будут удалены.")){setLib(LIB_DEFAULT.slice(0));renderLibrary()}});
+  $("#libClear").addEventListener("click",function(){if(confirm("Очистить всю библиотеку?")){setLib([]);renderLibrary()}});
+  $("#btnReset").addEventListener("click",function(){
+    ["idea","type","scale","audience","budget","timeline","location"].forEach(function(id){$("#"+id).value=""});
+    STATE.plan=null;STATE.tab="concept";STATE.variant=0;
+    $("#btnCopyPitch").disabled=true;$("#btnPrint").disabled=true;$("#btnPack").disabled=true;$("#btnOnePager").disabled=true;$("#btnAnother").style.display="none";
+    renderWelcome();updateMeter();updateGen();$("#variantTag").textContent="v7";
+  });
+}
+function init(){renderLibrary();renderWelcome();updateMeter();updateGen();bind()}
+try{init()}catch(e){document.body.innerHTML='<div style="padding:30px;font-family:monospace;color:#fff;background:#8c3b2e;white-space:pre-wrap">ОШИБКА: '+e.message+'</div>'}
+})();
+</script>
+</body>
+</html>
