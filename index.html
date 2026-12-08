@@ -650,20 +650,13 @@ function updateGen(){$("#btnGenerate").disabled=!($("#idea").value.trim()&&$("#t
 function enablePost(){$("#btnCopyPitch").disabled=false;$("#btnPrint").disabled=false;$("#btnPack").disabled=false;$("#btnOnePager").disabled=false;$("#btnAnother").style.display="block"}
 function download(fn,c,mime){var blob=new Blob([c],{type:mime||"text/plain"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=fn;document.body.appendChild(a);a.click();setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(url)},100)}
 
-function mainSVG(p){
-  var s='<svg viewBox="0 0 500 260" preserveAspectRatio="xMidYMid meet" style="width:100%;height:auto;display:block;border:1px solid #ddd6c6;border-radius:4px">';
-  s+='<rect width="500" height="260" fill="#efe8d8"/>';
-  s+='<rect x="55" y="35" width="390" height="190" fill="#fffdf8" stroke="#c8a55b" stroke-width="2"/>';
-  s+='<path d="M18,130 L52,130" stroke="#8c3b2e" stroke-width="3"/><text x="16" y="120" font-size="10" fill="#8c3b2e">ВХОД</text>';
-  s+='<path d="M448,130 L482,130" stroke="#3d6b4a" stroke-width="3"/><text x="452" y="120" font-size="10" fill="#3d6b4a">ВЫХОД</text>';
-  s+='<circle cx="250" cy="130" r="32" fill="#a8843c" opacity="0.4"/>';
-  s+='<text x="250" y="135" text-anchor="middle" font-size="10" fill="#4a3a12">'+esc(p.sem.subjects[0]).substring(0,10)+'</text>';
-  s+='<line x1="55" y1="130" x2="445" y2="130" stroke="#ddd6c6" stroke-dasharray="4 4"/>';
-  s+='<line x1="250" y1="35" x2="250" y2="225" stroke="#ddd6c6" stroke-dasharray="4 4"/>';
-  s+='</svg>';return s;
+function showPaywall() {
+  alert("Это демо-версия NOX STUDIO.\n\nЧтобы скачать пакет или скопировать питч, необходимо приобрести лицензию.\n\nСтоимость: 5500 руб.\nПеревод на карту Сбер: 2202 2084 3763 4448 (Анна Ломаченко)\n\nПосле оплаты напишите мне в мессенджер MAX: Анна Ломаченко (+7 967 085-21-34).\n\nЧто вы получите после оплаты:\n1. ZIP-архив с программой (без интернета).\n2. PDF-руководство и электронную лицензию.");
 }
+
 function exportPack(){
   if(!STATE.plan)return;
+  showPaywall(); return;
   var p=STATE.plan;
   var h='<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+esc(p.pitch.title)+'</title><style>';
   h+='body{font-family:Georgia,serif;color:#1d1b16;background:#f4efe4;margin:0;line-height:1.5;font-size:13px}';
@@ -725,6 +718,7 @@ function exportPack(){
 }
 function exportOnePager(){
   if(!STATE.plan)return;
+  showPaywall(); return;
   var p=STATE.plan;
   var h='<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+esc(p.pitch.title)+'</title><style>';
   h+='body{font-family:Georgia,serif;color:#1d1b16;background:#fff;margin:0;padding:28px 36px;line-height:1.5;font-size:13.5px}';
@@ -786,7 +780,9 @@ function bind(){
   });
   $$("#tabs button").forEach(function(b){b.addEventListener("click",function(){STATE.tab=b.getAttribute("data-tab");renderTab()})});
   $("#btnCopyPitch").addEventListener("click",function(){
-    if(!STATE.plan)return;var pi=STATE.plan.pitch;
+    if(!STATE.plan)return;
+    showPaywall(); return;
+    var pi=STATE.plan.pitch;
     var text=pi.title+"\n"+pi.type+" · "+pi.scale+"\n\n"+pi.logline+"\n\nГЛАВНЫЙ ОБРАЗ\n"+pi.image+"\n\nЗАЧЕМ\n"+pi.why+"\n\nИЗ ЧЕГО\n"+pi.what.map(function(x){return"– "+x}).join("\n")+"\n\nЧТО ПРОСИМ\n"+money(pi.ask.amount)+"\n"+pi.ask.note+"\n\nЧТО ПОЛУЧАЕТ ИНВЕСТОР\n"+pi.investor.map(function(x){return"– "+x}).join("\n")+"\n\nСЛЕДУЮЩИЙ ШАГ\n"+pi.next.map(function(x){return"– "+x}).join("\n");
     copyText(text,function(){
       var b=$("#btnCopyPitch"),o="Скопировать питч в буфер";
